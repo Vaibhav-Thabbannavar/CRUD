@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>CRUD Without Express</title>
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      background: #f4f4f4;
+    }
+    input {
+      padding: 8px;
+      margin: 5px;
+    }
+    button {
+      padding: 8px 12px;
+      background: green;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    .update-btn {
+      background: orange;
+      color: black;
+    }
+    .delete-btn {
+      background: red;
+    }
+    table {
+      margin: auto;
+      margin-top: 20px;
+      border-collapse: collapse;
+      width: 60%;
+      background: white;
+    }
+    th, td {
+      border: 1px solid black;
+      padding: 8px;
+    }
+  </style>
+</head>
+<body>
+
+<h2>Student CRUD (Without Express)</h2>
+
+<input type="hidden" id="id">
+<input type="text" id="name" placeholder="Enter Name">
+<input type="number" id="age" placeholder="Enter Age">
+
+<button onclick="addStudent()">Add Student</button>
+<button onclick="updateStudent()" class="update-btn">Update Student</button>
+
+<h3>Students</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>ID</th><th>Name</th><th>Age</th><th>Action</th>
+    </tr>
+  </thead>
+  <tbody id="tbody"></tbody>
+</table>
+
+<script>
+function addStudent() {
+  fetch("http://localhost:3000/add", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      name: document.getElementById("name").value,
+      age: document.getElementById("age").value
+    })
+  }).then(() => {
+    clearForm();
+    loadStudents();
+  });
+}
+
+function loadStudents() {
+  fetch("http://localhost:3000/students")
+    .then(res => res.json())
+    .then(data => {
+      let rows = "";
+      data.forEach(s => {
+        rows += `
+          <tr>
+            <td>${s.id}</td>
+            <td>${s.name}</td>
+            <td>${s.age}</td>
+            <td>
+              <button onclick="editStudent(${s.id}, '${s.name}', ${s.age})" class="update-btn">Edit</button>
+              <button onclick="deleteStudent(${s.id})" class="delete-btn">Delete</button>
+            </td>
+          </tr>
+        `;
+      });
+      document.getElementById("tbody").innerHTML = rows;
+    });
+}
+
+function editStudent(id, name, age) {
+  document.getElementById("id").value = id;
+  document.getElementById("name").value = name;
+  document.getElementById("age").value = age;
+}
+
+function updateStudent() {
+  fetch("http://localhost:3000/update", {
+    method: "PUT",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      id: document.getElementById("id").value,
+      name: document.getElementById("name").value,
+      age: document.getElementById("age").value
+    })
+  }).then(() => {
+    clearForm();
+    loadStudents();
+  });
+}
+
+function deleteStudent(id) {
+  fetch("http://localhost:3000/delete", {
+    method: "DELETE",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ id })
+  }).then(() => loadStudents());
+}
+
+function clearForm() {
+  document.getElementById("id").value = "";
+  document.getElementById("name").value = "";
+  document.getElementById("age").value = "";
+}
+
+loadStudents();
+</script>
+
+</body>
+</html>
